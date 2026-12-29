@@ -68,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
         <div className="flex items-center gap-2.5">
           <img
-            src="/esnupiflow-icon.jpg"
+            src={`${import.meta.env.BASE_URL}esnupiflow-icon.jpg`}
             alt="esnupiflow"
             className="h-10 w-10 rounded-xl border border-[#E7E4F0] bg-white object-contain p-0.5 shadow-xs dark:border-[#2C3147]"
           />
@@ -186,9 +186,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </>
             )}
           </button>
-          <span className="text-[11px] text-slate-400" title="Guardado automático local activo">
-            Guardado ✓
-          </span>
+          <div className="text-right">
+            <span className="block text-[11px] font-medium text-slate-400" title="Guardado automático local activo">
+              Guardado ✓
+            </span>
+            <span className="block text-[10px] font-semibold text-lavender-500/90">
+              v{__APP_VERSION__}
+            </span>
+          </div>
         </div>
       </div>
     </div>

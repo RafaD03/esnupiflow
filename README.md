@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# esnupiflow — Organizador Universitario Inteligente
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación web personal para organizar estudios universitarios, trabajo, horarios, tareas, Pomodoro, alarmas y seguimiento académico durante toda tu carrera.
 
-Currently, two official plugins are available:
+- **Web en vivo (actualización automática):** https://rafad03.github.io/esnupiflow/
+- **Versión actual:** `v0.1`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Funcionalidades principales
 
-## React Compiler
+- **Organización académica:** cursos reutilizables año tras año, asignaturas con créditos/dificultad/prioridad, temarios, exámenes/entregas, medias ponderadas automáticas y objetivos académicos.
+- **Generador inteligente de horarios:** crea sesiones realistas con objetivos concretos respetando sueño, clases, trabajo, festivos y reserva de tiempo libre, además de redistribuir sesiones no cumplidas sin sobrecargar el día siguiente.
+- **Calendario y agenda:** vistas diaria, semanal y mensual con prevención de solapamientos y exportación `.ics` (RFC 5545 con `VALARM`).
+- **Modo Pomodoro personalizable:** tiempos de enfoque, descansos y ciclos modificables en tiempo real, preajustes, mini-temporizador flotante y registro automático en el calendario.
+- **Alarmas y notificaciones:** tonos sintetizados offline (Web Audio API), notificaciones del navegador + Service Worker y posposición.
+- **Rendimiento y estadísticas:** gráficos con Recharts (horas por asignatura, planificado vs real, evolución de notas y comparativa entre cursos).
+- **Asistente inteligente:** análisis de disponibilidad, detector de semanas de alta carga, sugerencias de descanso y reorganizador ante imprevistos.
+- **Privacidad y copias de seguridad:** guardado automático local en tu navegador con exportación/restauración completa en `.json`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Despliegue y actualización automática
 
-## Expanding the Oxlint configuration
+Cada vez que subes cambios a la rama `main` o publicas una etiqueta de versión (`v0.2`, `v0.3`, etc.):
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+1. **GitHub Actions** ([deploy.yml](.github/workflows/deploy.yml)) ejecuta automáticamente `oxlint --deny-warnings`, `tsc -b`, `vitest run` y `vite build`.
+2. Si todo pasa, despliega la nueva versión automáticamente en **GitHub Pages**.
+3. La app detecta automáticamente el nuevo `version.json` / Service Worker al abrirse o volver a la pestaña y se actualiza conservando intactos todos tus datos locales.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+### Cómo publicar una nueva versión (ej. `0.2`)
+
+```bash
+npm version 0.2.0 --no-git-tag-version
+git add -A
+git commit -m "release: v0.2"
+git tag -a v0.2 -m "esnupiflow v0.2"
+git push origin main --tags
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Desarrollo local
+
+```bash
+npm install
+npm run dev      # Servidor local en http://localhost:5173
+npm run verify   # Lint estricto + TypeScript + Tests + Build
+```

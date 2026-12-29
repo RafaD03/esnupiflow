@@ -7,6 +7,7 @@ import { Sidebar } from './components/Sidebar';
 import { ToastContainer } from './components/ToastContainer';
 import { analyzeStudentWorkspace } from './engine/assistant';
 import { useAlarmEngine } from './hooks/useAlarmEngine';
+import { useAppUpdater } from './hooks/useAppUpdater';
 import { DashboardPage } from './pages/DashboardPage';
 import { AppProvider, useApp } from './store/AppContext';
 import { PomodoroProvider } from './store/PomodoroContext';
@@ -69,6 +70,7 @@ const StudyFlowShell: React.FC = () => {
   } = useApp();
 
   const { snoozeAlert, completeEventFromAlert, triggerTestAlarm } = useAlarmEngine();
+  const { updateAvailable, availableVersion, applyUpdate } = useAppUpdater();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [eventModalOpen, setEventModalOpen] = useState(false);
@@ -143,7 +145,7 @@ const StudyFlowShell: React.FC = () => {
             </button>
             <div className="flex items-center gap-2">
               <img
-                src="/esnupiflow-icon.jpg"
+                src={`${import.meta.env.BASE_URL}esnupiflow-icon.jpg`}
                 alt="esnupiflow"
                 className="h-7 w-7 rounded-lg border border-[#E7E4F0] bg-white object-contain p-0.5 dark:border-[#2C3147]"
               />
@@ -228,6 +230,22 @@ const StudyFlowShell: React.FC = () => {
 
       {/* Global Floating Pomodoro Mini-Timer */}
       <PomodoroMiniWidget />
+
+      {/* Auto-update notification banner when a new GitHub release is live */}
+      {updateAvailable && (
+        <div className="animate-fade-up fixed top-4 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-lavender-300 bg-white/95 px-4 py-2.5 text-xs shadow-xl backdrop-blur-md dark:border-lavender-600/60 dark:bg-[#1A1E2C]/95">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
+            Nueva versión v{availableVersion} de esnupiflow disponible. Actualizando automáticamente…
+          </span>
+          <button
+            type="button"
+            onClick={applyUpdate}
+            className="rounded-lg bg-lavender-600 px-3 py-1 font-semibold text-white hover:bg-lavender-700"
+          >
+            Actualizar ya
+          </button>
+        </div>
+      )}
 
       {/* Global Toasts */}
       <ToastContainer />

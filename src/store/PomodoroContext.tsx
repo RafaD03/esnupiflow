@@ -114,7 +114,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       new Notification(title, {
         body,
-        icon: '/esnupiflow-icon.jpg',
+        icon: `${import.meta.env.BASE_URL}esnupiflow-icon.jpg`,
         tag: 'esnupiflow_pomodoro_phase',
       });
     } catch {

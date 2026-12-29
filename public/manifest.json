@@ -2,14 +2,15 @@
   "name": "esnupiflow — Organizador Universitario Inteligente",
   "short_name": "esnupiflow",
   "description": "Asistente personal inteligente para organizar estudios universitarios, trabajo y vida personal.",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#FAF9FC",
   "theme_color": "#7C6CF0",
   "lang": "es",
   "icons": [
     {
-      "src": "/esnupiflow-icon.jpg",
+      "src": "./esnupiflow-icon.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"

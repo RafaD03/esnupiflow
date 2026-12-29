@@ -4,11 +4,13 @@ import {
   Database,
   Download,
   Globe,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   Upload,
 } from 'lucide-react';
+import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useApp } from '../store/AppContext';
 import { createStarterState } from '../store/seed';
 import { createDefaultPreferences } from '../utils/constants';
@@ -18,7 +20,20 @@ import { downloadTextFile, generateICS, validateBackupData } from '../utils/ics'
 
 export const SettingsPage: React.FC = () => {
   const { state, dispatch, activeYear, activeSubjects, activeEvents, notify } = useApp();
+  const { currentVersion, isChecking, checkForUpdates, applyUpdate, updateAvailable, availableVersion } =
+    useAppUpdater();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleManualUpdateCheck = async () => {
+    const result = await checkForUpdates();
+    if (result === 'updated') {
+      notify('Nueva versión encontrada. Actualizando…', 'success');
+    } else if (result === 'dev') {
+      notify(`Versión local en desarrollo (v${currentVersion})`, 'info');
+    } else {
+      notify(`Ya tienes la última versión de esnupiflow (v${currentVersion})`, 'success');
+    }
+  };
 
   const handleExportJSON = () => {
     const filename = `esnupiflow-backup-${toLocalDateStr(new Date())}.json`;
@@ -122,7 +137,38 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {/* System Status Banner */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#EAE7F2] bg-white p-4 dark:border-[#252A3C] dark:bg-[#181B26]">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-lavender-600 dark:text-lavender-400">
+            <span className="inline-flex items-center gap-1.5">
+              <RefreshCw className={`h-4 w-4 ${isChecking ? 'animate-spin' : ''}`} />
+              Versión v{currentVersion}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            Actualización automática activa en GitHub Pages.
+          </p>
+          <div className="mt-2.5 flex gap-2">
+            {updateAvailable ? (
+              <button
+                type="button"
+                onClick={applyUpdate}
+                className="rounded-lg bg-lavender-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-lavender-700"
+              >
+                Actualizar a v{availableVersion}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isChecking}
+                onClick={() => void handleManualUpdateCheck()}
+                className="rounded-lg border border-[#E4E1EE] bg-[#FAF9FC] px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-lavender-50 disabled:opacity-50 dark:border-[#2A2F42] dark:bg-[#131620] dark:text-slate-200"
+              >
+                {isChecking ? 'Comprobando…' : 'Buscar actualizaciones'}
+              </button>
+            )}
+          </div>
+        </div>
         <div className="rounded-2xl border border-[#EAE7F2] bg-white p-4 dark:border-[#252A3C] dark:bg-[#181B26]">
           <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="h-4 w-4" />

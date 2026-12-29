@@ -27,7 +27,7 @@ export function useAlarmEngine() {
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
-        .register('/sw.js')
+        .register(`${import.meta.env.BASE_URL}sw.js`)
         .then((reg) => {
           swRegRef.current = reg;
         })
@@ -78,8 +78,8 @@ export function useAlarmEngine() {
 
       const options: NotificationOptions & { actions?: Array<{ action: string; title: string }> } = {
         body,
-        icon: '/esnupiflow-icon.jpg',
-        badge: '/esnupiflow-icon.jpg',
+        icon: `${import.meta.env.BASE_URL}esnupiflow-icon.jpg`,
+        badge: `${import.meta.env.BASE_URL}esnupiflow-icon.jpg`,
         tag: `esnupiflow_${data.eventId || data.alarmId || Date.now()}`,
         requireInteraction: true,
         data,
