@@ -1,7 +1,6 @@
 // StudyFlow Service Worker — handles PWA caching & local notification actions
-const CACHE_NAME = 'studyflow-v1';
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 

@@ -19,9 +19,10 @@ import {
   type UnforeseenPlanResult,
   type UnforeseenScenario,
 } from '../engine/assistant';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
 import type { CalendarEvent } from '../types';
-import { formatShortDate, toLocalDateStr } from '../utils/date';
+import { formatShortDate } from '../utils/date';
 
 interface AssistantPageProps {
   onEditEvent: (ev: CalendarEvent) => void;
@@ -41,7 +42,7 @@ export const AssistantPage: React.FC<AssistantPageProps> = ({ onEditEvent }) => 
     notify,
   } = useApp();
 
-  const today = toLocalDateStr(new Date());
+  const today = useToday();
 
   // Unforeseen reorganizer state
   const [scenario, setScenario] = useState<UnforeseenScenario>('no_study_today');

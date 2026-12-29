@@ -17,12 +17,14 @@ import {
   Trash2,
   Volume2,
 } from 'lucide-react';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
-import { formatCountdown, PHASE_LABELS, usePomodoro } from '../store/PomodoroContext';
+import { usePomodoro } from '../store/PomodoroContext';
 import type { AlarmSoundId, PomodoroPhase } from '../types';
 import { playAlarmSound } from '../utils/audio';
 import { ALARM_SOUNDS, POMODORO_PRESETS } from '../utils/constants';
-import { formatDuration, toLocalDateStr } from '../utils/date';
+import { formatDuration } from '../utils/date';
+import { formatCountdown, PHASE_LABELS } from '../utils/pomodoro';
 
 export const PomodoroPage: React.FC = () => {
   const {
@@ -54,7 +56,7 @@ export const PomodoroPage: React.FC = () => {
     updateConfig,
   } = usePomodoro();
 
-  const today = toLocalDateStr(new Date());
+  const today = useToday();
 
   const subjectMap = useMemo(
     () => new Map(activeSubjects.map((s) => [s.id, s])),

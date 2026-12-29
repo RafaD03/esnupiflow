@@ -8,6 +8,7 @@ import {
   Plus,
   XCircle,
 } from 'lucide-react';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
 import type { CalendarEvent, EventCategory } from '../types';
 import { CATEGORY_META, DAYS_SHORT } from '../utils/constants';
@@ -38,7 +39,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({
 }) => {
   const { dispatch, activeYear, activeSubjects, activeEvents, notify } = useApp();
 
-  const today = toLocalDateStr(new Date());
+  const today = useToday();
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
   const [anchorDate, setAnchorDate] = useState(today);
   const [categoryFilter, setCategoryFilter] = useState<EventCategory | 'all'>('all');

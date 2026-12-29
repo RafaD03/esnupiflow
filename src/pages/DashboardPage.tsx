@@ -16,6 +16,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { analyzeStudentWorkspace } from '../engine/assistant';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
 import type { CalendarEvent } from '../types';
 import { CATEGORY_META, PRIORITY_META } from '../utils/constants';
@@ -27,7 +28,6 @@ import {
   formatShortDate,
   formatSpanishDate,
   startOfWeekMonday,
-  toLocalDateStr,
 } from '../utils/date';
 import { calculateWeightedGPA } from '../utils/grades';
 import { getEventsForDate } from '../utils/overlap';
@@ -56,7 +56,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     notify,
   } = useApp();
 
-  const today = toLocalDateStr(new Date());
+  const today = useToday();
   const weekStart = startOfWeekMonday(today);
   const weekEnd = addDays(weekStart, 6);
 

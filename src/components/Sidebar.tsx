@@ -17,7 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
-import { formatCountdown, usePomodoro } from '../store/PomodoroContext';
+import { usePomodoro } from '../store/PomodoroContext';
+import { formatCountdown } from '../utils/pomodoro';
 import type { NavSection } from '../types';
 
 interface NavItem {

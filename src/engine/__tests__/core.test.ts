@@ -4,7 +4,7 @@ import { createDefaultPreferences } from '../../utils/constants';
 import { addDays, durationMinutes, startOfWeekMonday } from '../../utils/date';
 import { calculateSubjectGrade, calculateWeightedGPA } from '../../utils/grades';
 import { generateICS, validateBackupData } from '../../utils/ics';
-import { detectOverlapsOnDate, findOverlappingEvents, suggestNextFreeSlot } from '../../utils/overlap';
+import { detectOverlapsOnDate, eventOccursOnDate, findOverlappingEvents, suggestNextFreeSlot } from '../../utils/overlap';
 import { generateSmartSchedule, redistributeMissedItems } from '../scheduler';
 
 const sampleSubjects: Subject[] = [
@@ -286,5 +286,79 @@ describe('StudyFlow Core Domain & Intelligence Engine', () => {
         tasks: [],
       }).valid
     ).toBe(true);
+  });
+
+  it('expands recurring daily and weekdays events respecting recurrenceEndDate', () => {
+    const dailyEvent: CalendarEvent = {
+      id: 'rec_daily',
+      yearId: 'y1',
+      title: 'Repaso diario',
+      category: 'study',
+      date: '2026-11-02', // Monday
+      startTime: '08:00',
+      endTime: '08:30',
+      priority: 'medium',
+      status: 'scheduled',
+      recurrence: 'daily',
+      recurrenceEndDate: '2026-11-04', // Wednesday
+      alarmEnabled: false,
+      alarmOffsetMinutes: 0,
+      alarmSound: 'lavender',
+    };
+
+    expect(eventOccursOnDate(dailyEvent, '2026-11-01')).toBe(false); // before start
+    expect(eventOccursOnDate(dailyEvent, '2026-11-02')).toBe(true);
+    expect(eventOccursOnDate(dailyEvent, '2026-11-03')).toBe(true);
+    expect(eventOccursOnDate(dailyEvent, '2026-11-04')).toBe(true); // inclusive end
+    expect(eventOccursOnDate(dailyEvent, '2026-11-05')).toBe(false); // after end
+
+    const weekdayEvent: CalendarEvent = {
+      ...dailyEvent,
+      id: 'rec_weekdays',
+      title: 'Clase entre semana',
+      date: '2026-11-06', // Friday
+      recurrence: 'weekdays',
+      recurrenceEndDate: '2026-11-10', // Tuesday
+    };
+
+    expect(eventOccursOnDate(weekdayEvent, '2026-11-06')).toBe(true);  // Fri
+    expect(eventOccursOnDate(weekdayEvent, '2026-11-07')).toBe(false); // Sat
+    expect(eventOccursOnDate(weekdayEvent, '2026-11-08')).toBe(false); // Sun
+    expect(eventOccursOnDate(weekdayEvent, '2026-11-09')).toBe(true);  // Mon
+    expect(eventOccursOnDate(weekdayEvent, '2026-11-10')).toBe(true);  // Tue
+    expect(eventOccursOnDate(weekdayEvent, '2026-11-11')).toBe(false); // Wed (after end)
+  });
+
+  it('handles calculateWeightedGPA when no assessments are graded and when a subject has 0 credits', () => {
+    const ungradedSubject: Subject = {
+      ...sampleSubjects[0],
+      id: 's_ungraded',
+      credits: 6,
+      assessments: [
+        { id: 'u1', title: 'Final', type: 'exam', date: '2026-12-10', weight: 100, convocatoria: 'Ordinaria', grade: null, completed: false },
+      ],
+    };
+
+    const ungradedGpa = calculateWeightedGPA([ungradedSubject]);
+    expect(ungradedGpa.weightedAverage).toBeNull();
+    expect(ungradedGpa.gradedCredits).toBe(0);
+    expect(ungradedGpa.totalCredits).toBe(6);
+    expect(ungradedGpa.gradedSubjectCount).toBe(0);
+
+    const zeroCreditSubject: Subject = {
+      ...sampleSubjects[1],
+      id: 's_zero_credits',
+      credits: 0,
+      assessments: [
+        { id: 'z1', title: 'Seminario', type: 'delivery', date: '2026-11-15', weight: 100, convocatoria: 'Continua', grade: 9.0, completed: true },
+      ],
+    };
+
+    const zeroCreditGpa = calculateWeightedGPA([zeroCreditSubject]);
+    expect(zeroCreditGpa.totalCredits).toBe(0);
+    // Zero-credit graded subjects fall back to weight 1 for averaging
+    expect(zeroCreditGpa.gradedCredits).toBe(1);
+    expect(zeroCreditGpa.weightedAverage).toBe(9.0);
+    expect(zeroCreditGpa.gradedSubjectCount).toBe(1);
   });
 });

@@ -10,10 +10,11 @@ import {
 } from 'lucide-react';
 import { Modal } from '../components/Modal';
 import { redistributeMissedItems } from '../engine/scheduler';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
 import type { Priority, Subtask, Task } from '../types';
 import { PRIORITY_META } from '../utils/constants';
-import { formatDuration, formatShortDate, toLocalDateStr } from '../utils/date';
+import { formatDuration, formatShortDate } from '../utils/date';
 import { createId } from '../utils/id';
 
 export const TasksPage: React.FC = () => {
@@ -30,7 +31,7 @@ export const TasksPage: React.FC = () => {
     notify,
   } = useApp();
 
-  const today = toLocalDateStr(new Date());
+  const today = useToday();
   const [filterTab, setFilterTab] = useState<'pending' | 'overdue' | 'completed' | 'all'>('pending');
   const [subjectFilter, setSubjectFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState<Priority | 'all'>('all');

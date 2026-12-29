@@ -11,29 +11,13 @@ import type { PomodoroConfig, PomodoroPhase } from '../types';
 import { playAlarmSound } from '../utils/audio';
 import { pad2, toLocalDateStr } from '../utils/date';
 import { createId } from '../utils/id';
+import {
+  clampPomodoroConfig,
+  formatCountdown,
+  getPhaseDurationSeconds,
+  PHASE_LABELS,
+} from '../utils/pomodoro';
 import { useApp } from './AppContext';
-
-export function getPhaseDurationSeconds(
-  phase: PomodoroPhase,
-  config: PomodoroConfig
-): number {
-  if (phase === 'focus') return Math.max(1, config.focusMinutes) * 60;
-  if (phase === 'short_break') return Math.max(1, config.shortBreakMinutes) * 60;
-  return Math.max(1, config.longBreakMinutes) * 60;
-}
-
-export function formatCountdown(totalSeconds: number): string {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${pad2(mins)}:${pad2(secs)}`;
-}
-
-export const PHASE_LABELS: Record<PomodoroPhase, string> = {
-  focus: 'Enfoque',
-  short_break: 'Descanso corto',
-  long_break: 'Descanso largo',
-};
 
 interface PomodoroContextValue {
   phase: PomodoroPhase;
@@ -94,21 +78,35 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
   const endTimestampRef = useRef<number | null>(null);
   const sessionStartedAtRef = useRef<Date | null>(null);
 
-  // Latest state refs for completion handler
+  // Latest state refs for completion handler (synced in effect)
   const configRef = useRef(pomodoroConfig);
-  configRef.current = pomodoroConfig;
   const phaseRef = useRef(phase);
-  phaseRef.current = phase;
   const totalPhaseSecondsRef = useRef(totalPhaseSeconds);
-  totalPhaseSecondsRef.current = totalPhaseSeconds;
   const completedCyclesRef = useRef(completedFocusCycles);
-  completedCyclesRef.current = completedFocusCycles;
   const subjectIdRef = useRef(subjectId);
-  subjectIdRef.current = subjectId;
   const taskIdRef = useRef(taskId);
-  taskIdRef.current = taskId;
   const objectiveRef = useRef(objective);
-  objectiveRef.current = objective;
+  const secondsLeftRef = useRef(secondsLeft);
+
+  useEffect(() => {
+    configRef.current = pomodoroConfig;
+    phaseRef.current = phase;
+    totalPhaseSecondsRef.current = totalPhaseSeconds;
+    completedCyclesRef.current = completedFocusCycles;
+    subjectIdRef.current = subjectId;
+    taskIdRef.current = taskId;
+    objectiveRef.current = objective;
+    secondsLeftRef.current = secondsLeft;
+  }, [
+    pomodoroConfig,
+    phase,
+    totalPhaseSeconds,
+    completedFocusCycles,
+    subjectId,
+    taskId,
+    objective,
+    secondsLeft,
+  ]);
 
   const sendPhaseNotification = useCallback((title: string, body: string) => {
     if (typeof window === 'undefined' || !('Notification' in window)) return;
@@ -267,7 +265,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (!isRunning) return;
     if (!endTimestampRef.current) {
-      endTimestampRef.current = Date.now() + secondsLeft * 1000;
+      endTimestampRef.current = Date.now() + secondsLeftRef.current * 1000;
     }
     const id = window.setInterval(() => {
       if (!endTimestampRef.current) return;
@@ -380,14 +378,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
   // Persist config changes and immediately reflect duration changes on the current phase if idle
   const updateConfig = useCallback(
     (patch: Partial<PomodoroConfig>) => {
-      const next: PomodoroConfig = {
-        ...pomodoroConfig,
-        ...patch,
-        focusMinutes: Math.max(1, Math.min(180, Math.round(patch.focusMinutes ?? pomodoroConfig.focusMinutes))),
-        shortBreakMinutes: Math.max(1, Math.min(60, Math.round(patch.shortBreakMinutes ?? pomodoroConfig.shortBreakMinutes))),
-        longBreakMinutes: Math.max(1, Math.min(90, Math.round(patch.longBreakMinutes ?? pomodoroConfig.longBreakMinutes))),
-        cyclesBeforeLongBreak: Math.max(1, Math.min(10, Math.round(patch.cyclesBeforeLongBreak ?? pomodoroConfig.cyclesBeforeLongBreak))),
-      };
+      const next = clampPomodoroConfig(pomodoroConfig, patch);
       dispatch({ type: 'UPDATE_POMODORO_CONFIG', payload: next });
 
       // If timer isn't actively running and current phase's configured duration changed, update immediately!
@@ -453,6 +444,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 };
 
+// oxlint-disable-next-line react/only-export-components
 export function usePomodoro(): PomodoroContextValue {
   const ctx = useContext(PomodoroContext);
   if (!ctx) throw new Error('usePomodoro must be used inside PomodoroProvider');

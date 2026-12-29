@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Bell, CheckCircle2, Clock, Sparkles, Trash2, Volume2, XCircle } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import type { AlarmSoundId, CalendarEvent, EventCategory, EventStatus, Priority, RecurrenceType } from '../types';
@@ -19,75 +19,50 @@ interface EventModalProps {
   defaultCategory?: EventCategory;
 }
 
-export const EventModal: React.FC<EventModalProps> = ({
-  open,
+interface EventModalFormProps {
+  onClose: () => void;
+  editingEvent?: CalendarEvent | null;
+  defaultDate?: string;
+  defaultStartTime: string;
+  defaultEndTime: string;
+  defaultCategory: EventCategory;
+}
+
+const EventModalForm: React.FC<EventModalFormProps> = ({
   onClose,
   editingEvent,
   defaultDate,
-  defaultStartTime = '16:00',
-  defaultEndTime = '17:00',
-  defaultCategory = 'study',
+  defaultStartTime,
+  defaultEndTime,
+  defaultCategory,
 }) => {
   const { state, dispatch, activeYear, activeSubjects, activeEvents, activeCommitments, activePrefs, notify } = useApp();
 
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<EventCategory>(defaultCategory);
-  const [date, setDate] = useState(defaultDate || toLocalDateStr(new Date()));
-  const [startTime, setStartTime] = useState(defaultStartTime);
-  const [endTime, setEndTime] = useState(defaultEndTime);
-  const [subjectId, setSubjectId] = useState('');
-  const [objective, setObjective] = useState('');
-  const [description, setDescription] = useState('');
-  const [color, setColor] = useState(CATEGORY_META[defaultCategory].color);
-  const [priority, setPriority] = useState<Priority>('medium');
-  const [status, setStatus] = useState<EventStatus>('scheduled');
-  const [actualMinutes, setActualMinutes] = useState<string>('');
-  const [recurrence, setRecurrence] = useState<RecurrenceType>('none');
-  const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
-  const [alarmEnabled, setAlarmEnabled] = useState(true);
-  const [alarmOffsetMinutes, setAlarmOffsetMinutes] = useState(10);
-  const [alarmSound, setAlarmSound] = useState<AlarmSoundId>(state.defaultAlarmSound);
-
-  useEffect(() => {
-    if (!open) return;
-    if (editingEvent) {
-      setTitle(editingEvent.title);
-      setCategory(editingEvent.category);
-      setDate(editingEvent.date);
-      setStartTime(editingEvent.startTime);
-      setEndTime(editingEvent.endTime);
-      setSubjectId(editingEvent.subjectId || '');
-      setObjective(editingEvent.objective || '');
-      setDescription(editingEvent.description || '');
-      setColor(editingEvent.color || CATEGORY_META[editingEvent.category].color);
-      setPriority(editingEvent.priority);
-      setStatus(editingEvent.status);
-      setActualMinutes(editingEvent.actualMinutes ? String(editingEvent.actualMinutes) : '');
-      setRecurrence(editingEvent.recurrence);
-      setRecurrenceEndDate(editingEvent.recurrenceEndDate || '');
-      setAlarmEnabled(editingEvent.alarmEnabled);
-      setAlarmOffsetMinutes(editingEvent.alarmOffsetMinutes);
-      setAlarmSound(editingEvent.alarmSound || state.defaultAlarmSound);
-    } else {
-      setTitle('');
-      setCategory(defaultCategory);
-      setDate(defaultDate || toLocalDateStr(new Date()));
-      setStartTime(defaultStartTime);
-      setEndTime(defaultEndTime);
-      setSubjectId('');
-      setObjective('');
-      setDescription('');
-      setColor(CATEGORY_META[defaultCategory].color);
-      setPriority('medium');
-      setStatus('scheduled');
-      setActualMinutes('');
-      setRecurrence('none');
-      setRecurrenceEndDate('');
-      setAlarmEnabled(true);
-      setAlarmOffsetMinutes(10);
-      setAlarmSound(state.defaultAlarmSound);
-    }
-  }, [open, editingEvent, defaultDate, defaultStartTime, defaultEndTime, defaultCategory, state.defaultAlarmSound]);
+  const [title, setTitle] = useState(editingEvent?.title ?? '');
+  const [category, setCategory] = useState<EventCategory>(editingEvent?.category ?? defaultCategory);
+  const [date, setDate] = useState(() => editingEvent?.date ?? defaultDate ?? toLocalDateStr());
+  const [startTime, setStartTime] = useState(editingEvent?.startTime ?? defaultStartTime);
+  const [endTime, setEndTime] = useState(editingEvent?.endTime ?? defaultEndTime);
+  const [subjectId, setSubjectId] = useState(editingEvent?.subjectId ?? '');
+  const [objective, setObjective] = useState(editingEvent?.objective ?? '');
+  const [description, setDescription] = useState(editingEvent?.description ?? '');
+  const [color, setColor] = useState(
+    editingEvent
+      ? editingEvent.color || CATEGORY_META[editingEvent.category].color
+      : CATEGORY_META[defaultCategory].color
+  );
+  const [priority, setPriority] = useState<Priority>(editingEvent?.priority ?? 'medium');
+  const [status, setStatus] = useState<EventStatus>(editingEvent?.status ?? 'scheduled');
+  const [actualMinutes, setActualMinutes] = useState<string>(
+    editingEvent?.actualMinutes ? String(editingEvent.actualMinutes) : ''
+  );
+  const [recurrence, setRecurrence] = useState<RecurrenceType>(editingEvent?.recurrence ?? 'none');
+  const [recurrenceEndDate, setRecurrenceEndDate] = useState(editingEvent?.recurrenceEndDate ?? '');
+  const [alarmEnabled, setAlarmEnabled] = useState(editingEvent?.alarmEnabled ?? true);
+  const [alarmOffsetMinutes, setAlarmOffsetMinutes] = useState(editingEvent?.alarmOffsetMinutes ?? 10);
+  const [alarmSound, setAlarmSound] = useState<AlarmSoundId>(
+    editingEvent?.alarmSound || state.defaultAlarmSound
+  );
 
   const dur = durationMinutes(startTime, endTime);
 
@@ -171,14 +146,7 @@ export const EventModal: React.FC<EventModalProps> = ({
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={editingEvent ? 'Editar actividad' : 'Nueva actividad'}
-      subtitle="Personaliza categoría, horario, objetivo concreto y alarma"
-      maxWidthClass="max-w-2xl"
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
         {/* Category pills */}
         <div>
           <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -543,6 +511,41 @@ export const EventModal: React.FC<EventModalProps> = ({
           </div>
         </div>
       </form>
+  );
+};
+
+export const EventModal: React.FC<EventModalProps> = ({
+  open,
+  onClose,
+  editingEvent,
+  defaultDate,
+  defaultStartTime = '16:00',
+  defaultEndTime = '17:00',
+  defaultCategory = 'study',
+}) => {
+  const formKey = editingEvent
+    ? editingEvent.id
+    : `${defaultDate ?? ''}_${defaultStartTime}_${defaultEndTime}_${defaultCategory}`;
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={editingEvent ? 'Editar actividad' : 'Nueva actividad'}
+      subtitle="Personaliza categoría, horario, objetivo concreto y alarma"
+      maxWidthClass="max-w-2xl"
+    >
+      {open && (
+        <EventModalForm
+          key={formKey}
+          onClose={onClose}
+          editingEvent={editingEvent}
+          defaultDate={defaultDate}
+          defaultStartTime={defaultStartTime}
+          defaultEndTime={defaultEndTime}
+          defaultCategory={defaultCategory}
+        />
+      )}
     </Modal>
   );
 };

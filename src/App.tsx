@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Bell, Menu, Moon, Plus, Sun } from 'lucide-react';
 import { AlarmOverlay } from './components/AlarmOverlay';
 import { EventModal } from './components/EventModal';
@@ -7,21 +7,51 @@ import { Sidebar } from './components/Sidebar';
 import { ToastContainer } from './components/ToastContainer';
 import { analyzeStudentWorkspace } from './engine/assistant';
 import { useAlarmEngine } from './hooks/useAlarmEngine';
-import { AcademicsPage } from './pages/AcademicsPage';
-import { AlarmsPage } from './pages/AlarmsPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
-import { AssistantPage } from './pages/AssistantPage';
-import { CalendarPage } from './pages/CalendarPage';
-import { CoursesPage } from './pages/CoursesPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { PomodoroPage } from './pages/PomodoroPage';
-import { SchedulerPage } from './pages/SchedulerPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { TasksPage } from './pages/TasksPage';
 import { AppProvider, useApp } from './store/AppContext';
 import { PomodoroProvider } from './store/PomodoroContext';
 import type { CalendarEvent } from './types';
 import { toLocalDateStr } from './utils/date';
+
+const AcademicsPage = lazy(() =>
+  import('./pages/AcademicsPage').then((m) => ({ default: m.AcademicsPage }))
+);
+const AlarmsPage = lazy(() =>
+  import('./pages/AlarmsPage').then((m) => ({ default: m.AlarmsPage }))
+);
+const AnalyticsPage = lazy(() =>
+  import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+);
+const AssistantPage = lazy(() =>
+  import('./pages/AssistantPage').then((m) => ({ default: m.AssistantPage }))
+);
+const CalendarPage = lazy(() =>
+  import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage }))
+);
+const CoursesPage = lazy(() =>
+  import('./pages/CoursesPage').then((m) => ({ default: m.CoursesPage }))
+);
+const PomodoroPage = lazy(() =>
+  import('./pages/PomodoroPage').then((m) => ({ default: m.PomodoroPage }))
+);
+const SchedulerPage = lazy(() =>
+  import('./pages/SchedulerPage').then((m) => ({ default: m.SchedulerPage }))
+);
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const TasksPage = lazy(() =>
+  import('./pages/TasksPage').then((m) => ({ default: m.TasksPage }))
+);
+
+const PageFallback: React.FC = () => (
+  <div className="flex min-h-[40vh] items-center justify-center">
+    <div className="flex flex-col items-center gap-3 text-slate-500 dark:text-slate-400">
+      <div className="h-7 w-7 animate-spin rounded-full border-2 border-lavender-200 border-t-lavender-600 dark:border-lavender-900 dark:border-t-lavender-400" />
+      <span className="text-xs font-medium">Cargando vista...</span>
+    </div>
+  </div>
+);
 
 const StudyFlowShell: React.FC = () => {
   const {
@@ -43,7 +73,7 @@ const StudyFlowShell: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
-  const [eventDefaultDate, setEventDefaultDate] = useState<string>(toLocalDateStr(new Date()));
+  const [eventDefaultDate, setEventDefaultDate] = useState<string>(() => toLocalDateStr());
   const [eventDefaultStart, setEventDefaultStart] = useState('16:00');
   const [eventDefaultEnd, setEventDefaultEnd] = useState('17:00');
 
@@ -154,21 +184,24 @@ const StudyFlowShell: React.FC = () => {
 
         {/* Main page container */}
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
-          {currentSection === 'dashboard' && (
+          {currentSection === 'dashboard' ? (
             <DashboardPage onOpenNewEvent={openNewEvent} onEditEvent={openEditEvent} />
+          ) : (
+            <Suspense fallback={<PageFallback />}>
+              {currentSection === 'academics' && <AcademicsPage />}
+              {currentSection === 'scheduler' && <SchedulerPage />}
+              {currentSection === 'calendar' && (
+                <CalendarPage onOpenNewEvent={openNewEvent} onEditEvent={openEditEvent} />
+              )}
+              {currentSection === 'tasks' && <TasksPage />}
+              {currentSection === 'pomodoro' && <PomodoroPage />}
+              {currentSection === 'alarms' && <AlarmsPage onTestAlarm={triggerTestAlarm} />}
+              {currentSection === 'analytics' && <AnalyticsPage />}
+              {currentSection === 'assistant' && <AssistantPage onEditEvent={openEditEvent} />}
+              {currentSection === 'courses' && <CoursesPage />}
+              {currentSection === 'settings' && <SettingsPage />}
+            </Suspense>
           )}
-          {currentSection === 'academics' && <AcademicsPage />}
-          {currentSection === 'scheduler' && <SchedulerPage />}
-          {currentSection === 'calendar' && (
-            <CalendarPage onOpenNewEvent={openNewEvent} onEditEvent={openEditEvent} />
-          )}
-          {currentSection === 'tasks' && <TasksPage />}
-          {currentSection === 'pomodoro' && <PomodoroPage />}
-          {currentSection === 'alarms' && <AlarmsPage onTestAlarm={triggerTestAlarm} />}
-          {currentSection === 'analytics' && <AnalyticsPage />}
-          {currentSection === 'assistant' && <AssistantPage onEditEvent={openEditEvent} />}
-          {currentSection === 'courses' && <CoursesPage />}
-          {currentSection === 'settings' && <SettingsPage />}
         </main>
       </div>
 

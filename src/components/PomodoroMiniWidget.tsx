@@ -1,7 +1,8 @@
 import React from 'react';
 import { Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
 import { useApp } from '../store/AppContext';
-import { formatCountdown, PHASE_LABELS, usePomodoro } from '../store/PomodoroContext';
+import { usePomodoro } from '../store/PomodoroContext';
+import { formatCountdown, PHASE_LABELS } from '../utils/pomodoro';
 
 /**
  * Compact floating mini-timer visible when Pomodoro is active/paused

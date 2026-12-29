@@ -15,8 +15,9 @@ import {
   YAxis,
 } from 'recharts';
 import { Award, CheckCircle2, Clock, Target, TrendingUp } from 'lucide-react';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
-import { addDays, durationMinutes, formatShortDate, startOfWeekMonday, toLocalDateStr } from '../utils/date';
+import { addDays, durationMinutes, formatShortDate, startOfWeekMonday } from '../utils/date';
 import { calculateWeightedGPA } from '../utils/grades';
 
 export const AnalyticsPage: React.FC = () => {
@@ -30,7 +31,7 @@ export const AnalyticsPage: React.FC = () => {
   } = useApp();
 
   const [rangeMode, setRangeMode] = useState<'week' | 'month'>('week');
-  const today = toLocalDateStr(new Date());
+  const today = useToday();
 
   const gpa = useMemo(() => calculateWeightedGPA(activeSubjects), [activeSubjects]);
 

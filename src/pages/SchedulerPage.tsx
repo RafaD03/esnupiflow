@@ -52,7 +52,7 @@ export const SchedulerPage: React.FC = () => {
   const [tab, setTab] = useState<'generator' | 'availability' | 'redistribute'>('generator');
 
   // Generator controls
-  const [startDate, setStartDate] = useState(toLocalDateStr(new Date()));
+  const [startDate, setStartDate] = useState(() => toLocalDateStr());
   const [numDays, setNumDays] = useState(7);
   const [replaceAuto, setReplaceAuto] = useState(true);
   const [includeBreaks, setIncludeBreaks] = useState(true);
@@ -75,8 +75,8 @@ export const SchedulerPage: React.FC = () => {
   // Holiday modal state
   const [holidayModalOpen, setHolidayModalOpen] = useState(false);
   const [hName, setHName] = useState('');
-  const [hStart, setHStart] = useState(toLocalDateStr(new Date()));
-  const [hEnd, setHEnd] = useState(addDays(toLocalDateStr(new Date()), 2));
+  const [hStart, setHStart] = useState(() => toLocalDateStr());
+  const [hEnd, setHEnd] = useState(() => addDays(toLocalDateStr(), 2));
   const [hOptionalStudy, setHOptionalStudy] = useState(false);
 
   const missedEvents = useMemo(

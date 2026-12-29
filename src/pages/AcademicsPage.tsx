@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Modal } from '../components/Modal';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
 import type {
   AcademicGoal,
@@ -39,6 +40,8 @@ export const AcademicsPage: React.FC = () => {
     activeTasks,
     notify,
   } = useApp();
+
+  const today = useToday();
 
   const [tab, setTab] = useState<'subjects' | 'assessments' | 'goals'>('subjects');
   const [semesterFilter, setSemesterFilter] = useState<string>('all');
@@ -72,7 +75,7 @@ export const AcademicsPage: React.FC = () => {
   const [editingAssess, setEditingAssess] = useState<Assessment | null>(null);
   const [aTitle, setATitle] = useState('');
   const [aType, setAType] = useState<AssessmentType>('exam');
-  const [aDate, setADate] = useState(toLocalDateStr(new Date()));
+  const [aDate, setADate] = useState(() => toLocalDateStr());
   const [aTime, setATime] = useState('09:30');
   const [aWeight, setAWeight] = useState('30');
   const [aConv, setAConv] = useState(activeYear.convocatorias[0] || 'Ordinaria');
@@ -109,7 +112,7 @@ export const AcademicsPage: React.FC = () => {
   }, [activeSubjects]);
 
   const weeklyStudyHours = useMemo(() => {
-    const monday = startOfWeekMonday(toLocalDateStr(new Date()));
+    const monday = startOfWeekMonday(today);
     const sunday = addDays(monday, 6);
     const mins = activeEvents
       .filter(
@@ -121,7 +124,7 @@ export const AcademicsPage: React.FC = () => {
       )
       .reduce((acc, e) => acc + (e.actualMinutes || durationMinutes(e.startTime, e.endTime)), 0);
     return Number((mins / 60).toFixed(1));
-  }, [activeEvents]);
+  }, [activeEvents, today]);
 
   // Open Subject Modal
   const openNewSubject = () => {

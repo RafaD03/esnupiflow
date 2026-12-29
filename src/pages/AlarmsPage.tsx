@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { Modal } from '../components/Modal';
+import { useToday } from '../hooks/useToday';
 import { useApp } from '../store/AppContext';
 import type { AlarmSoundId, StandaloneAlarm } from '../types';
 import { playAlarmSound } from '../utils/audio';
@@ -46,13 +47,13 @@ export const AlarmsPage: React.FC<AlarmsPageProps> = ({ onTestAlarm }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('08:30');
-  const [date, setDate] = useState(toLocalDateStr(new Date()));
+  const [date, setDate] = useState(() => toLocalDateStr());
   const [recurrence, setRecurrence] = useState<StandaloneAlarm['recurrence']>('weekdays');
   const [daysOfWeek, setDaysOfWeek] = useState<number[]>([1, 2, 3, 4, 5]);
   const [sound, setSound] = useState<AlarmSoundId>(state.defaultAlarmSound);
   const [notes, setNotes] = useState('');
 
-  const today = toLocalDateStr(new Date());
+  const today = useToday();
 
   const upcomingEventAlarms = useMemo(() => {
     return activeEvents
