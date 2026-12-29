@@ -1,0 +1,210 @@
+import React, { useMemo, useState } from 'react';
+import { Bell, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { AlarmOverlay } from './components/AlarmOverlay';
+import { EventModal } from './components/EventModal';
+import { PomodoroMiniWidget } from './components/PomodoroMiniWidget';
+import { Sidebar } from './components/Sidebar';
+import { ToastContainer } from './components/ToastContainer';
+import { analyzeStudentWorkspace } from './engine/assistant';
+import { useAlarmEngine } from './hooks/useAlarmEngine';
+import { AcademicsPage } from './pages/AcademicsPage';
+import { AlarmsPage } from './pages/AlarmsPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
+import { AssistantPage } from './pages/AssistantPage';
+import { CalendarPage } from './pages/CalendarPage';
+import { CoursesPage } from './pages/CoursesPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { PomodoroPage } from './pages/PomodoroPage';
+import { SchedulerPage } from './pages/SchedulerPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { TasksPage } from './pages/TasksPage';
+import { AppProvider, useApp } from './store/AppContext';
+import { PomodoroProvider } from './store/PomodoroContext';
+import type { CalendarEvent } from './types';
+import { toLocalDateStr } from './utils/date';
+
+const StudyFlowShell: React.FC = () => {
+  const {
+    state,
+    dispatch,
+    activeYear,
+    activeSubjects,
+    activeEvents,
+    activeTasks,
+    activeCommitments,
+    activeHolidays,
+    activePrefs,
+    currentSection,
+    setCurrentSection,
+  } = useApp();
+
+  const { snoozeAlert, completeEventFromAlert, triggerTestAlarm } = useAlarmEngine();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [eventModalOpen, setEventModalOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  const [eventDefaultDate, setEventDefaultDate] = useState<string>(toLocalDateStr(new Date()));
+  const [eventDefaultStart, setEventDefaultStart] = useState('16:00');
+  const [eventDefaultEnd, setEventDefaultEnd] = useState('17:00');
+
+  const pendingTaskCount = useMemo(
+    () => activeTasks.filter((t) => !t.completed).length,
+    [activeTasks]
+  );
+
+  const assistantBadgeCount = useMemo(() => {
+    const analysis = analyzeStudentWorkspace({
+      yearId: activeYear.id,
+      subjects: activeSubjects,
+      events: activeEvents,
+      tasks: activeTasks,
+      commitments: activeCommitments,
+      holidays: activeHolidays,
+      prefs: activePrefs,
+      defaultSound: state.defaultAlarmSound,
+      dismissedIds: state.dismissedSuggestions,
+    });
+    return analysis.proposals.length;
+  }, [
+    activeYear.id,
+    activeSubjects,
+    activeEvents,
+    activeTasks,
+    activeCommitments,
+    activeHolidays,
+    activePrefs,
+    state.defaultAlarmSound,
+    state.dismissedSuggestions,
+  ]);
+
+  const openNewEvent = (defaultDate?: string, startTime = '16:00', endTime = '17:00') => {
+    setEditingEvent(null);
+    setEventDefaultDate(defaultDate || toLocalDateStr(new Date()));
+    setEventDefaultStart(startTime);
+    setEventDefaultEnd(endTime);
+    setEventModalOpen(true);
+  };
+
+  const openEditEvent = (ev: CalendarEvent) => {
+    setEditingEvent(ev);
+    setEventModalOpen(true);
+  };
+
+  return (
+    <div className="flex min-h-screen bg-[#FAF9FC] text-slate-900 dark:bg-[#11131B] dark:text-slate-100">
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        pendingTaskCount={pendingTaskCount}
+        assistantBadgeCount={assistantBadgeCount}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobile top header */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#EAE7F2] bg-white/90 px-4 py-3 backdrop-blur-md lg:hidden dark:border-[#24293A] dark:bg-[#151822]/90">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="rounded-xl p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              aria-label="Abrir menú"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div>
+              <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                StudyFlow
+              </span>
+              <span className="ml-2 rounded-md bg-lavender-100 px-1.5 py-0.5 text-[10px] font-semibold text-lavender-700 dark:bg-lavender-900/50 dark:text-lavender-300">
+                {activeYear.name}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'TOGGLE_THEME' })}
+              className="rounded-xl p-2 text-slate-500 hover:bg-lavender-50 hover:text-lavender-600 dark:text-slate-300"
+              aria-label="Cambiar tema"
+            >
+              {state.theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentSection('alarms')}
+              className="rounded-xl p-2 text-slate-500 hover:bg-lavender-50 hover:text-lavender-600 dark:text-slate-300"
+              aria-label="Alarmas"
+            >
+              <Bell className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => openNewEvent()}
+              className="inline-flex items-center gap-1 rounded-xl bg-lavender-600 px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              <Plus className="h-3.5 w-3.5" /> Actividad
+            </button>
+          </div>
+        </header>
+
+        {/* Main page container */}
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
+          {currentSection === 'dashboard' && (
+            <DashboardPage onOpenNewEvent={openNewEvent} onEditEvent={openEditEvent} />
+          )}
+          {currentSection === 'academics' && <AcademicsPage />}
+          {currentSection === 'scheduler' && <SchedulerPage />}
+          {currentSection === 'calendar' && (
+            <CalendarPage onOpenNewEvent={openNewEvent} onEditEvent={openEditEvent} />
+          )}
+          {currentSection === 'tasks' && <TasksPage />}
+          {currentSection === 'pomodoro' && <PomodoroPage />}
+          {currentSection === 'alarms' && <AlarmsPage onTestAlarm={triggerTestAlarm} />}
+          {currentSection === 'analytics' && <AnalyticsPage />}
+          {currentSection === 'assistant' && <AssistantPage onEditEvent={openEditEvent} />}
+          {currentSection === 'courses' && <CoursesPage />}
+          {currentSection === 'settings' && <SettingsPage />}
+        </main>
+      </div>
+
+      {/* Global Event Modal */}
+      <EventModal
+        open={eventModalOpen}
+        onClose={() => setEventModalOpen(false)}
+        editingEvent={editingEvent}
+        defaultDate={eventDefaultDate}
+        defaultStartTime={eventDefaultStart}
+        defaultEndTime={eventDefaultEnd}
+      />
+
+      {/* Global Interactive Alarm Overlay */}
+      <AlarmOverlay
+        onSnooze={snoozeAlert}
+        onCompleteEvent={completeEventFromAlert}
+      />
+
+      {/* Global Floating Pomodoro Mini-Timer */}
+      <PomodoroMiniWidget />
+
+      {/* Global Toasts */}
+      <ToastContainer />
+    </div>
+  );
+};
+
+export function App() {
+  return (
+    <AppProvider>
+      <PomodoroProvider>
+        <StudyFlowShell />
+      </PomodoroProvider>
+    </AppProvider>
+  );
+}
+
+export default App;
