@@ -12,16 +12,23 @@ import {
 } from 'lucide-react';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useApp } from '../store/AppContext';
-import { createStarterState } from '../store/seed';
-import { createDefaultPreferences } from '../utils/constants';
+import { createBlankState, createStarterState } from '../store/seed';
 import { getLocalTimeZone, toLocalDateStr } from '../utils/date';
-import { createId } from '../utils/id';
 import { downloadTextFile, generateICS, validateBackupData } from '../utils/ics';
 
 export const SettingsPage: React.FC = () => {
   const { state, dispatch, activeYear, activeSubjects, activeEvents, notify } = useApp();
-  const { currentVersion, isChecking, checkForUpdates, applyUpdate, updateAvailable, availableVersion } =
-    useAppUpdater();
+  const {
+    isDesktop,
+    currentVersion,
+    isChecking,
+    checkForUpdates,
+    applyUpdate,
+    updateAvailable,
+    updateReadyToInstall,
+    downloadPercent,
+    availableVersion,
+  } = useAppUpdater();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleManualUpdateCheck = async () => {
@@ -77,44 +84,9 @@ export const SettingsPage: React.FC = () => {
   };
 
   const handleStartCompletelyBlank = () => {
-    const now = new Date();
-    const calY = now.getFullYear();
-    const startY = now.getMonth() >= 8 ? calY : calY - 1;
-    const yearId = createId('year');
     dispatch({
       type: 'LOAD_STATE',
-      payload: {
-        version: 1,
-        theme: state.theme,
-        activeYearId: yearId,
-        years: [
-          {
-            id: yearId,
-            name: `Curso ${startY}-${startY + 1}`,
-            startDate: `${startY}-09-01`,
-            endDate: `${startY + 1}-07-15`,
-            archived: false,
-            gradingScale: { max: 10, pass: 5, label: '0 – 10 (España / Europa)' },
-            creditUnit: 'ECTS',
-            semesters: ['Semestre 1', 'Semestre 2', 'Anual'],
-            convocatorias: ['Evaluación Continua', 'Ordinaria', 'Extraordinaria'],
-            targetGPA: 8.0,
-            createdAt: now.toISOString(),
-          },
-        ],
-        subjects: [],
-        goals: [],
-        events: [],
-        alarms: [],
-        tasks: [],
-        commitments: [],
-        holidays: [],
-        preferences: { [yearId]: createDefaultPreferences(yearId) },
-        globalAlarmMuted: false,
-        defaultAlarmSound: 'lavender',
-        dismissedSuggestions: [],
-        lastSavedAt: now.toISOString(),
-      },
+      payload: createBlankState(state.theme),
     });
     notify('Espacio limpio creado desde cero. ¡Listo para configurar tu curso!', 'success');
   };
@@ -146,16 +118,23 @@ export const SettingsPage: React.FC = () => {
             </span>
           </div>
           <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-            Actualización automática activa en GitHub Pages.
+            {isDesktop
+              ? 'App de escritorio con actualización automática (GitHub Releases / latest.yml).'
+              : 'Actualización automática activa.'}
           </p>
           <div className="mt-2.5 flex gap-2">
             {updateAvailable ? (
               <button
                 type="button"
+                disabled={isDesktop && !updateReadyToInstall}
                 onClick={applyUpdate}
-                className="rounded-lg bg-lavender-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-lavender-700"
+                className="rounded-lg bg-lavender-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-lavender-700 disabled:opacity-65"
               >
-                Actualizar a v{availableVersion}
+                {isDesktop && !updateReadyToInstall
+                  ? `Descargando v${availableVersion} (${downloadPercent ?? 0}%)`
+                  : isDesktop
+                    ? `Reiniciar e instalar v${availableVersion}`
+                    : `Actualizar a v${availableVersion}`}
               </button>
             ) : (
               <button

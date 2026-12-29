@@ -18,9 +18,9 @@ import type {
 } from '../types';
 import { createDefaultPreferences, DEFAULT_POMODORO_CONFIG } from '../utils/constants';
 import { createId } from '../utils/id';
-import { createStarterState } from './seed';
+import { createBlankState } from './seed';
 
-const STORAGE_KEY = 'studyflow_state_v1';
+const STORAGE_KEY = 'esnupiflow_state_v1';
 
 export interface ToastMessage {
   id: string;
@@ -268,7 +268,7 @@ function loadInitialState(): AppState {
   } catch {
     // fallback to starter state
   }
-  return createStarterState();
+  return createBlankState();
 }
 
 interface AppContextValue {

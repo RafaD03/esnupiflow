@@ -263,6 +263,98 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       </div>
 
+      {/* Guided onboarding when starting from a blank academic year */}
+      {(activeSubjects.length === 0 || (activeEvents.length === 0 && activeTasks.length === 0)) && (
+        <section className="rounded-2xl border border-lavender-200/90 bg-gradient-to-br from-lavender-50/85 via-white to-slateblue-50/60 p-5 shadow-2xs dark:border-lavender-800/50 dark:from-[#1D1B30] dark:via-[#181B26] dark:to-[#171E2C]">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender-100 px-2.5 py-0.5 text-[11px] font-bold text-lavender-700 dark:bg-lavender-900/60 dark:text-lavender-300">
+                <Sparkles className="h-3 w-3" />
+                Bienvenido a esnupiflow
+              </span>
+              <h2 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
+                Empieza configurando tu curso desde cero
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Tu espacio arranca limpio para ti. Introduce tus materias, exámenes y disponibilidad, y esnupiflow organizará tu semana automáticamente.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                step: '1',
+                title: 'Añade tus asignaturas',
+                desc: 'Créditos, dificultad, prioridad y nota objetivo.',
+                done: activeSubjects.length > 0,
+                cta: 'Ir a Asignaturas',
+                section: 'academics' as const,
+              },
+              {
+                step: '2',
+                title: 'Introduce exámenes y entregas',
+                desc: 'Fechas, pesos (%) y convocatorias.',
+                done: activeSubjects.some((s) => s.assessments.length > 0),
+                cta: 'Añadir fechas',
+                section: 'academics' as const,
+              },
+              {
+                step: '3',
+                title: 'Define clases, trabajo y sueño',
+                desc: 'Tu disponibilidad real y festivos.',
+                done: activeCommitments.length > 0,
+                cta: 'Configurar horarios',
+                section: 'scheduler' as const,
+              },
+              {
+                step: '4',
+                title: 'Genera tu horario inteligente',
+                desc: 'Sesiones equilibradas con objetivos concretos.',
+                done: activeEvents.some((e) => e.category === 'study'),
+                cta: 'Generar horario',
+                section: 'scheduler' as const,
+              },
+            ].map((item) => (
+              <button
+                key={item.step}
+                type="button"
+                onClick={() => setCurrentSection(item.section)}
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition ${
+                  item.done
+                    ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/50 dark:bg-emerald-950/20'
+                    : 'border-[#E7E4F0] bg-white/90 hover:border-lavender-400 hover:shadow-xs dark:border-[#2A2F42] dark:bg-[#141722]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold ${
+                        item.done
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-lavender-100 text-lavender-700 dark:bg-lavender-900/50 dark:text-lavender-300'
+                      }`}
+                    >
+                      {item.done ? '✓' : item.step}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                  </div>
+                  <h3 className="mt-2.5 text-xs font-bold text-slate-900 dark:text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {item.desc}
+                  </p>
+                </div>
+                <span className="mt-2.5 text-[11px] font-semibold text-lavender-600 dark:text-lavender-400">
+                  {item.done ? 'Completado' : item.cta}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* KPI cards strip */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#EAE7F2] bg-white p-4 shadow-2xs dark:border-[#252A3C] dark:bg-[#181B26]">

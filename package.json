@@ -2,17 +2,65 @@
   "name": "esnupiflow",
   "private": true,
   "version": "0.1.0",
+  "description": "esnupiflow — Organizador universitario inteligente de escritorio",
+  "author": "RafaD03",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:desktop-web": "tsc -b && vite build --base=./",
+    "electron:build": "npm run build:desktop-web && electron-builder --win --publish never",
+    "electron:publish": "npm run build:desktop-web && electron-builder --win --publish always",
     "lint": "oxlint",
     "lint:strict": "oxlint --deny-warnings",
     "preview": "vite preview",
     "test": "vitest run",
     "verify": "oxlint --deny-warnings && tsc -b && vitest run && vite build"
   },
+  "build": {
+    "appId": "com.rafad03.esnupiflow",
+    "productName": "esnupiflow",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "RafaD03",
+        "repo": "esnupiflow",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "esnupiflow-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "esnupiflow"
+    }
+  },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -24,6 +72,8 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "oxlint": "^1.98.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",

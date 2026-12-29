@@ -70,7 +70,14 @@ const StudyFlowShell: React.FC = () => {
   } = useApp();
 
   const { snoozeAlert, completeEventFromAlert, triggerTestAlarm } = useAlarmEngine();
-  const { updateAvailable, availableVersion, applyUpdate } = useAppUpdater();
+  const {
+    isDesktop,
+    updateAvailable,
+    updateReadyToInstall,
+    downloadPercent,
+    availableVersion,
+    applyUpdate,
+  } = useAppUpdater();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [eventModalOpen, setEventModalOpen] = useState(false);
@@ -235,15 +242,21 @@ const StudyFlowShell: React.FC = () => {
       {updateAvailable && (
         <div className="animate-fade-up fixed top-4 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-lavender-300 bg-white/95 px-4 py-2.5 text-xs shadow-xl backdrop-blur-md dark:border-lavender-600/60 dark:bg-[#1A1E2C]/95">
           <span className="font-semibold text-slate-800 dark:text-slate-100">
-            Nueva versión v{availableVersion} de esnupiflow disponible. Actualizando automáticamente…
+            {isDesktop
+              ? updateReadyToInstall
+                ? `Versión v${availableVersion} de esnupiflow lista para instalar.`
+                : `Descargando esnupiflow v${availableVersion}… (${downloadPercent ?? 0}%)`
+              : `Nueva versión v${availableVersion} de esnupiflow disponible. Actualizando automáticamente…`}
           </span>
-          <button
-            type="button"
-            onClick={applyUpdate}
-            className="rounded-lg bg-lavender-600 px-3 py-1 font-semibold text-white hover:bg-lavender-700"
-          >
-            Actualizar ya
-          </button>
+          {(!isDesktop || updateReadyToInstall) && (
+            <button
+              type="button"
+              onClick={applyUpdate}
+              className="rounded-lg bg-lavender-600 px-3 py-1 font-semibold text-white hover:bg-lavender-700"
+            >
+              {isDesktop ? 'Reiniciar e instalar' : 'Actualizar ya'}
+            </button>
+          )}
         </div>
       )}
 

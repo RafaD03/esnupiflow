@@ -7,21 +7,34 @@ interface RemoteVersionManifest {
 }
 
 export interface AppUpdateState {
+  isDesktop: boolean;
   currentVersion: string;
   availableVersion: string | null;
+  downloadPercent: number | null;
+  updateReadyToInstall: boolean;
   isChecking: boolean;
   updateAvailable: boolean;
   checkForUpdates: () => Promise<'updated' | 'latest' | 'dev'>;
   applyUpdate: () => void;
 }
 
-const CHECK_INTERVAL_MS = 5 * 60 * 1000; // Check every 5 minutes
+const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 
 export function useAppUpdater(): AppUpdateState {
+  const isDesktop =
+    typeof window !== 'undefined' && Boolean(window.esnupiflowDesktop?.isDesktop);
+
   const [availableVersion, setAvailableVersion] = useState<string | null>(null);
+  const [downloadPercent, setDownloadPercent] = useState<number | null>(null);
+  const [updateReadyToInstall, setUpdateReadyToInstall] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
 
   const applyUpdate = useCallback(() => {
+    if (window.esnupiflowDesktop?.isDesktop) {
+      void window.esnupiflowDesktop.installUpdate();
+      return;
+    }
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
         .getRegistrations()
@@ -42,6 +55,25 @@ export function useAppUpdater(): AppUpdateState {
   }, []);
 
   const checkForUpdates = useCallback(async (): Promise<'updated' | 'latest' | 'dev'> => {
+    // Desktop (Electron + electron-updater using latest.yml from GitHub Releases)
+    if (window.esnupiflowDesktop?.isDesktop) {
+      setIsChecking(true);
+      try {
+        const res = await window.esnupiflowDesktop.checkForUpdates();
+        if (res.state === 'dev') return 'dev';
+        if (res.version && res.version !== __APP_VERSION__) {
+          setAvailableVersion(res.version);
+          return 'updated';
+        }
+        return 'latest';
+      } catch {
+        return 'latest';
+      } finally {
+        setIsChecking(false);
+      }
+    }
+
+    // Web (GitHub Pages version.json)
     if (!import.meta.env.PROD) {
       return 'dev';
     }
@@ -53,6 +85,7 @@ export function useAppUpdater(): AppUpdateState {
       const remote = (await res.json()) as RemoteVersionManifest;
       if (remote.buildId && remote.buildId !== __APP_BUILD_ID__) {
         setAvailableVersion(remote.version || 'nueva');
+        setUpdateReadyToInstall(true);
         return 'updated';
       }
       return 'latest';
@@ -63,20 +96,43 @@ export function useAppUpdater(): AppUpdateState {
     }
   }, []);
 
+  // Desktop electron-updater IPC listener
   useEffect(() => {
-    if (!import.meta.env.PROD) return;
+    const bridge = window.esnupiflowDesktop;
+    if (!bridge?.isDesktop) return;
 
-    // Check shortly after launch
+    return bridge.onUpdateStatus((payload) => {
+      if (payload.state === 'checking') {
+        setIsChecking(true);
+      } else if (payload.state === 'available') {
+        setIsChecking(false);
+        setAvailableVersion(payload.version || 'nueva');
+        setDownloadPercent(0);
+      } else if (payload.state === 'downloading') {
+        setDownloadPercent(payload.percent ?? 0);
+      } else if (payload.state === 'downloaded') {
+        setIsChecking(false);
+        setDownloadPercent(100);
+        setAvailableVersion((prev) => payload.version || prev || 'nueva');
+        setUpdateReadyToInstall(true);
+      } else {
+        setIsChecking(false);
+      }
+    });
+  }, []);
+
+  // Web version.json polling + SW controllerchange listener
+  useEffect(() => {
+    if (isDesktop || !import.meta.env.PROD) return;
+
     const initialTimer = window.setTimeout(() => {
       void checkForUpdates();
     }, 4000);
 
-    // Periodic check while open
     const interval = window.setInterval(() => {
       void checkForUpdates();
     }, CHECK_INTERVAL_MS);
 
-    // Check whenever user switches back to the tab/PWA
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
         void checkForUpdates();
@@ -84,7 +140,6 @@ export function useAppUpdater(): AppUpdateState {
     };
     document.addEventListener('visibilitychange', onVisibility);
 
-    // Reload automatically if a new Service Worker takes control
     let refreshing = false;
     const onControllerChange = () => {
       if (refreshing) return;
@@ -103,20 +158,23 @@ export function useAppUpdater(): AppUpdateState {
         navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
       }
     };
-  }, [checkForUpdates]);
+  }, [checkForUpdates, isDesktop]);
 
-  // Auto-apply update smoothly after 4 seconds once detected so users are always on the latest version
+  // Web auto-reload smoothly after 4s; desktop waits for user click or installs on quit
   useEffect(() => {
-    if (!availableVersion) return;
+    if (isDesktop || !availableVersion) return;
     const timer = window.setTimeout(() => {
       applyUpdate();
     }, 4000);
     return () => window.clearTimeout(timer);
-  }, [availableVersion, applyUpdate]);
+  }, [availableVersion, applyUpdate, isDesktop]);
 
   return {
+    isDesktop,
     currentVersion: __APP_VERSION__,
     availableVersion,
+    downloadPercent,
+    updateReadyToInstall,
     isChecking,
     updateAvailable: availableVersion !== null,
     checkForUpdates,

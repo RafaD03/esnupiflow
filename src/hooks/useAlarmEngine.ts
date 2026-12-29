@@ -23,9 +23,9 @@ export function useAlarmEngine() {
 
   const swRegRef = useRef<ServiceWorkerRegistration | null>(null);
 
-  // Register Service Worker for PWA & notification actions
+  // Register Service Worker for PWA & notification actions (web only, not file:// Electron)
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
       navigator.serviceWorker
         .register(`${import.meta.env.BASE_URL}sw.js`)
         .then((reg) => {

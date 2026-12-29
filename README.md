@@ -1,43 +1,37 @@
-# esnupiflow — Organizador Universitario Inteligente
+# esnupiflow — Organizador Universitario Inteligente (Escritorio)
 
-Aplicación web personal para organizar estudios universitarios, trabajo, horarios, tareas, Pomodoro, alarmas y seguimiento académico durante toda tu carrera.
+Aplicación de escritorio (Electron + React + TypeScript) para organizar tus estudios universitarios, trabajo y vida personal desde cero.
 
-- **Web en vivo (actualización automática):** https://rafad03.github.io/esnupiflow/
-- **Versión actual:** `v0.1`
+- **Descargas y Releases (con `latest.yml` para auto-actualización):** https://github.com/RafaD03/esnupiflow/releases
+- **Versión web complementaria (GitHub Pages):** https://rafad03.github.io/esnupiflow/
+- **Versión actual:** `v0.1` (`0.1.0`)
 
-## Funcionalidades principales
+## Empieza en blanco, a tu medida
 
-- **Organización académica:** cursos reutilizables año tras año, asignaturas con créditos/dificultad/prioridad, temarios, exámenes/entregas, medias ponderadas automáticas y objetivos académicos.
-- **Generador inteligente de horarios:** crea sesiones realistas con objetivos concretos respetando sueño, clases, trabajo, festivos y reserva de tiempo libre, además de redistribuir sesiones no cumplidas sin sobrecargar el día siguiente.
-- **Calendario y agenda:** vistas diaria, semanal y mensual con prevención de solapamientos y exportación `.ics` (RFC 5545 con `VALARM`).
-- **Modo Pomodoro personalizable:** tiempos de enfoque, descansos y ciclos modificables en tiempo real, preajustes, mini-temporizador flotante y registro automático en el calendario.
-- **Alarmas y notificaciones:** tonos sintetizados offline (Web Audio API), notificaciones del navegador + Service Worker y posposición.
-- **Rendimiento y estadísticas:** gráficos con Recharts (horas por asignatura, planificado vs real, evolución de notas y comparativa entre cursos).
-- **Asistente inteligente:** análisis de disponibilidad, detector de semanas de alta carga, sugerencias de descanso y reorganizador ante imprevistos.
-- **Privacidad y copias de seguridad:** guardado automático local en tu navegador con exportación/restauración completa en `.json`.
+Al abrir **esnupiflow** por primera vez, tu espacio comienza **completamente en blanco** para que añadas tus propias asignaturas, exámenes, entregas, horarios de clase/trabajo y descansos. A partir de tus datos reales, la app te ayuda a generar horarios equilibrados, gestionar tareas, usar el Pomodoro modificable, programar alarmas y consultar tus estadísticas.
 
-## Despliegue y actualización automática
+## Auto-actualización automática (`electron-updater` + `latest.yml`)
 
-Cada vez que subes cambios a la rama `main` o publicas una etiqueta de versión (`v0.2`, `v0.3`, etc.):
+Cada vez que subes una nueva etiqueta de versión (por ejemplo `v0.2`):
 
-1. **GitHub Actions** ([deploy.yml](.github/workflows/deploy.yml)) ejecuta automáticamente `oxlint --deny-warnings`, `tsc -b`, `vitest run` y `vite build`.
-2. Si todo pasa, despliega la nueva versión automáticamente en **GitHub Pages**.
-3. La app detecta automáticamente el nuevo `version.json` / Service Worker al abrirse o volver a la pestaña y se actualiza conservando intactos todos tus datos locales.
+1. **GitHub Actions** ([release-desktop.yml](.github/workflows/release-desktop.yml)) compila automáticamente el instalador de escritorio para Windows (`esnupiflow-Setup-<version>.exe`), su `.blockmap` y el manifiesto **`latest.yml`**, y los sube a la **GitHub Release**.
+2. La aplicación de escritorio instalada comprueba `latest.yml` automáticamente al abrirse (y cada 30 minutos) mediante `electron-updater`, descarga la actualización en segundo plano y te avisa para reiniciar e instalar sin perder ninguno de tus datos locales.
 
 ### Cómo publicar una nueva versión (ej. `0.2`)
 
-```bash
-npm version 0.2.0 --no-git-tag-version
+```powershell
+npm.cmd version 0.2.0 --no-git-tag-version
 git add -A
 git commit -m "release: v0.2"
 git tag -a v0.2 -m "esnupiflow v0.2"
 git push origin main --tags
 ```
 
-## Desarrollo local
+## Comandos locales
 
-```bash
-npm install
-npm run dev      # Servidor local en http://localhost:5173
-npm run verify   # Lint estricto + TypeScript + Tests + Build
+```powershell
+npm.cmd install
+npm.cmd run dev             # Modo desarrollo web
+npm.cmd run verify          # Lint estricto + TypeScript + Tests + Build web
+npm.cmd run electron:build  # Genera instalador Windows (.exe + latest.yml) en /release
 ```
