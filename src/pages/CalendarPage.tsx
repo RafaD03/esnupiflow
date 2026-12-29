@@ -68,9 +68,9 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({
   };
 
   const handleExportICS = () => {
-    const ics = generateICS(activeEvents, activeSubjects, `StudyFlow - ${activeYear.name}`);
+    const ics = generateICS(activeEvents, activeSubjects, `esnupiflow - ${activeYear.name}`);
     downloadTextFile(
-      `studyflow-${activeYear.name.replace(/\s+/g, '-').toLowerCase()}.ics`,
+      `esnupiflow-${activeYear.name.replace(/\s+/g, '-').toLowerCase()}.ics`,
       ics,
       'text/calendar;charset=utf-8'
     );

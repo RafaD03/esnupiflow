@@ -1,6 +1,6 @@
 {
-  "name": "StudyFlow — Organizador Universitario Inteligente",
-  "short_name": "StudyFlow",
+  "name": "esnupiflow — Organizador Universitario Inteligente",
+  "short_name": "esnupiflow",
   "description": "Asistente personal inteligente para organizar estudios universitarios, trabajo y vida personal.",
   "start_url": "/",
   "display": "standalone",
@@ -9,9 +9,9 @@
   "lang": "es",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/esnupiflow-icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

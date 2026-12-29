@@ -114,7 +114,7 @@ export const CoursesPage: React.FC = () => {
 
   const handleDeleteYear = (year: AcademicYear) => {
     if (state.years.length <= 1) {
-      notify('Debe existir al menos un curso académico en StudyFlow', 'warning');
+      notify('Debe existir al menos un curso académico en esnupiflow', 'warning');
       return;
     }
     dispatch({ type: 'DELETE_YEAR', payload: year.id });
@@ -130,7 +130,7 @@ export const CoursesPage: React.FC = () => {
             Cursos Académicos e Historial
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Reutiliza StudyFlow durante toda tu carrera: crea cursos desde cero, duplica configuraciones y archiva años finalizados sin perder tu historial.
+            Reutiliza esnupiflow durante toda tu carrera: crea cursos desde cero, duplica configuraciones y archiva años finalizados sin perder tu historial.
           </p>
         </div>
 

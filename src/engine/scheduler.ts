@@ -478,7 +478,7 @@ export function generateSmartSchedule(
           topicId: details.topicId,
           taskId: details.taskId,
           objective: details.objective,
-          description: `Generado por StudyFlow · ${chosen.reasons[0] || 'Plan equilibrado'}`,
+          description: `Generado por esnupiflow · ${chosen.reasons[0] || 'Plan equilibrado'}`,
           color: chosen.subject.color,
           priority: chosen.subject.priority,
           status: 'scheduled',

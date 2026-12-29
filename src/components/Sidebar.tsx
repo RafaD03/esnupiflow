@@ -6,7 +6,6 @@ import {
   BookOpen,
   Calendar,
   CheckSquare,
-  GraduationCap,
   LayoutDashboard,
   Moon,
   Settings,
@@ -68,12 +67,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand header */}
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-lavender-500 to-slateblue-500 text-white shadow-sm">
-            <GraduationCap className="h-5 w-5" />
-          </div>
+          <img
+            src="/esnupiflow-icon.jpg"
+            alt="esnupiflow"
+            className="h-10 w-10 rounded-xl border border-[#E7E4F0] bg-white object-contain p-0.5 shadow-xs dark:border-[#2C3147]"
+          />
           <div>
             <span className="font-display block text-base font-bold tracking-tight text-slate-900 dark:text-white">
-              StudyFlow
+              esnupiflow
             </span>
             <span className="block text-[11px] font-medium text-slate-400">
               Asistente Universitario

@@ -141,11 +141,16 @@ const StudyFlowShell: React.FC = () => {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
+            <div className="flex items-center gap-2">
+              <img
+                src="/esnupiflow-icon.jpg"
+                alt="esnupiflow"
+                className="h-7 w-7 rounded-lg border border-[#E7E4F0] bg-white object-contain p-0.5 dark:border-[#2C3147]"
+              />
               <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                StudyFlow
+                esnupiflow
               </span>
-              <span className="ml-2 rounded-md bg-lavender-100 px-1.5 py-0.5 text-[10px] font-semibold text-lavender-700 dark:bg-lavender-900/50 dark:text-lavender-300">
+              <span className="rounded-md bg-lavender-100 px-1.5 py-0.5 text-[10px] font-semibold text-lavender-700 dark:bg-lavender-900/50 dark:text-lavender-300">
                 {activeYear.name}
               </span>
             </div>

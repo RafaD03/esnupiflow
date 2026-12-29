@@ -44,7 +44,7 @@ interface PomodoroContextValue {
 
 const PomodoroContext = createContext<PomodoroContextValue | null>(null);
 
-const BASE_TITLE = 'StudyFlow — Organizador Universitario Inteligente';
+const BASE_TITLE = 'esnupiflow — Organizador Universitario Inteligente';
 
 export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -114,8 +114,8 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       new Notification(title, {
         body,
-        icon: '/icon.svg',
-        tag: 'studyflow_pomodoro_phase',
+        icon: '/esnupiflow-icon.jpg',
+        tag: 'esnupiflow_pomodoro_phase',
       });
     } catch {
       // ignore
@@ -209,7 +209,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
             'success'
           );
           sendPhaseNotification(
-            'StudyFlow Pomodoro · ¡Enfoque completado!',
+            'esnupiflow Pomodoro · ¡Enfoque completado!',
             `Completaste ${mins} min de estudio. Tómate un descanso.`
           );
         }
@@ -236,7 +236,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
         if (!skipped) {
           notify('Descanso finalizado. ¡Listo para el siguiente bloque de enfoque!', 'info');
           sendPhaseNotification(
-            'StudyFlow Pomodoro · Fin del descanso',
+            'esnupiflow Pomodoro · Fin del descanso',
             'Es momento de volver a tu sesión de estudio.'
           );
         }
@@ -284,7 +284,7 @@ export const PomodoroProvider: React.FC<{ children: React.ReactNode }> = ({
   // Live countdown in browser tab title
   useEffect(() => {
     if (isRunning) {
-      document.title = `${formatCountdown(secondsLeft)} · ${PHASE_LABELS[phase]} — StudyFlow`;
+      document.title = `${formatCountdown(secondsLeft)} · ${PHASE_LABELS[phase]} — esnupiflow`;
     } else {
       document.title = BASE_TITLE;
     }

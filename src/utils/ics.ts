@@ -30,7 +30,7 @@ function toIcsUtcStamp(date: Date = new Date()): string {
 export function generateICS(
   events: CalendarEvent[],
   subjects: Subject[],
-  calendarName = 'StudyFlow'
+  calendarName = 'esnupiflow'
 ): string {
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
   const dtStamp = toIcsUtcStamp();
@@ -38,7 +38,7 @@ export function generateICS(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//StudyFlow//Organizador Universitario Inteligente//ES',
+    'PRODID:-//esnupiflow//Organizador Universitario Inteligente//ES',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
@@ -57,7 +57,7 @@ export function generateICS(
     ].filter(Boolean);
 
     lines.push('BEGIN:VEVENT');
-    lines.push(`UID:${ev.id}@studyflow.app`);
+    lines.push(`UID:${ev.id}@esnupiflow.app`);
     lines.push(`DTSTAMP:${dtStamp}`);
     lines.push(`DTSTART:${toIcsLocalDateTime(ev.date, ev.startTime)}`);
     lines.push(`DTEND:${toIcsLocalDateTime(ev.date, ev.endTime)}`);
@@ -85,7 +85,7 @@ export function generateICS(
       const offset = Math.max(0, ev.alarmOffsetMinutes || 0);
       lines.push('BEGIN:VALARM');
       lines.push('ACTION:DISPLAY');
-      lines.push(`DESCRIPTION:${escapeIcsText(`Recordatorio StudyFlow: ${summary}`)}`);
+      lines.push(`DESCRIPTION:${escapeIcsText(`Recordatorio esnupiflow: ${summary}`)}`);
       lines.push(`TRIGGER:-PT${offset}M`);
       lines.push('END:VALARM');
     }

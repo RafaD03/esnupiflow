@@ -78,9 +78,9 @@ export function useAlarmEngine() {
 
       const options: NotificationOptions & { actions?: Array<{ action: string; title: string }> } = {
         body,
-        icon: '/icon.svg',
-        badge: '/icon.svg',
-        tag: `studyflow_${data.eventId || data.alarmId || Date.now()}`,
+        icon: '/esnupiflow-icon.jpg',
+        badge: '/esnupiflow-icon.jpg',
+        tag: `esnupiflow_${data.eventId || data.alarmId || Date.now()}`,
         requireInteraction: true,
         data,
       };
@@ -121,7 +121,7 @@ export function useAlarmEngine() {
       if (!state.globalAlarmMuted) {
         playAlarmSound(params.sound);
       }
-      sendSystemNotification(`StudyFlow · ${params.title}`, params.subtitle, {
+      sendSystemNotification(`esnupiflow · ${params.title}`, params.subtitle, {
         eventId: params.sourceType === 'event' ? params.sourceId : undefined,
         alarmId: params.sourceType === 'alarm' ? params.sourceId : undefined,
       });
@@ -320,7 +320,7 @@ export function useAlarmEngine() {
         id: `test_${Date.now()}`,
         sourceType: 'alarm',
         sourceId: 'test',
-        title: 'Prueba de alarma StudyFlow',
+        title: 'Prueba de alarma esnupiflow',
         subtitle: 'Así recibirás tus avisos de estudio, clases, trabajo y entregas.',
         timeLabel: 'Ahora',
         sound,

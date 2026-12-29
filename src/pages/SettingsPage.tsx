@@ -21,7 +21,7 @@ export const SettingsPage: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleExportJSON = () => {
-    const filename = `studyflow-backup-${toLocalDateStr(new Date())}.json`;
+    const filename = `esnupiflow-backup-${toLocalDateStr(new Date())}.json`;
     downloadTextFile(filename, JSON.stringify(state, null, 2), 'application/json');
     notify('Copia de seguridad completa descargada (.json)', 'success');
   };
@@ -52,9 +52,9 @@ export const SettingsPage: React.FC = () => {
   const handleExportICS = (allYears: boolean) => {
     const evs = allYears ? state.events : activeEvents;
     const subjs = allYears ? state.subjects : activeSubjects;
-    const ics = generateICS(evs, subjs, allYears ? 'StudyFlow Completo' : `StudyFlow - ${activeYear.name}`);
+    const ics = generateICS(evs, subjs, allYears ? 'esnupiflow Completo' : `esnupiflow - ${activeYear.name}`);
     downloadTextFile(
-      allYears ? 'studyflow-todos-los-cursos.ics' : `studyflow-${activeYear.name.replace(/\s+/g, '-')}.ics`,
+      allYears ? 'esnupiflow-todos-los-cursos.ics' : `esnupiflow-${activeYear.name.replace(/\s+/g, '-')}.ics`,
       ics,
       'text/calendar;charset=utf-8'
     );

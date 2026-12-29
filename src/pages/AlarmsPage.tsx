@@ -108,8 +108,8 @@ export const AlarmsPage: React.FC<AlarmsPageProps> = ({ onTestAlarm }) => {
   };
 
   const handleExportIcsAlarms = () => {
-    const ics = generateICS(activeEvents, activeSubjects, `StudyFlow Alarmas - ${activeYear.name}`);
-    downloadTextFile('studyflow-alarmas.ics', ics, 'text/calendar;charset=utf-8');
+    const ics = generateICS(activeEvents, activeSubjects, `esnupiflow Alarmas - ${activeYear.name}`);
+    downloadTextFile('esnupiflow-alarmas.ics', ics, 'text/calendar;charset=utf-8');
     notify('Archivo .ics con alarmas VALARM descargado', 'success');
   };
 
@@ -424,17 +424,17 @@ export const AlarmsPage: React.FC<AlarmsPageProps> = ({ onTestAlarm }) => {
               Cómo funcionan las alarmas en el navegador y alternativas cuando la app está cerrada
             </h3>
             <p>
-              <strong>Limitación técnica de los navegadores web:</strong> StudyFlow funciona 100% en tu dispositivo (sin servidores externos ni suscripciones) mediante Web Notifications, Service Worker y Web Audio API. Mientras tengas StudyFlow abierto en una pestaña (aunque esté en segundo plano o minimizada) o instalado como app PWA abierta, las alarmas sonarán y mostrarán notificaciones nativas del sistema con botones de <em>Posponer</em> y <em>Completar</em>. Sin embargo, por política de ahorro de batería y seguridad de Chrome, Edge, Safari y Firefox, un sitio web local <strong>no puede despertar temporizadores JavaScript si el navegador está completamente cerrado</strong> sin un servidor backend de Push (Web Push / VAPID).
+              <strong>Limitación técnica de los navegadores web:</strong> esnupiflow funciona 100% en tu dispositivo (sin servidores externos ni suscripciones) mediante Web Notifications, Service Worker y Web Audio API. Mientras tengas esnupiflow abierto en una pestaña (aunque esté en segundo plano o minimizada) o instalado como app PWA abierta, las alarmas sonarán y mostrarán notificaciones nativas del sistema con botones de <em>Posponer</em> y <em>Completar</em>. Sin embargo, por política de ahorro de batería y seguridad de Chrome, Edge, Safari y Firefox, un sitio web local <strong>no puede despertar temporizadores JavaScript si el navegador está completamente cerrado</strong> sin un servidor backend de Push (Web Push / VAPID).
             </p>
             <p className="font-semibold text-slate-800 dark:text-slate-100">
-              Alternativas viables incluidas hoy en StudyFlow:
+              Alternativas viables incluidas hoy en esnupiflow:
             </p>
             <ul className="list-disc space-y-1 pl-4">
               <li>
                 <strong>Exportación <code>.ics</code> con alarmas <code>VALARM</code> integradas:</strong> Descarga tu horario desde el botón superior e impórtalo en Google Calendar, Apple Calendar o Outlook. Así tu móvil y ordenador dispararán alarmas nativas del sistema operativo aunque el navegador esté cerrado o sin conexión.
               </li>
               <li>
-                <strong>Instalar StudyFlow como PWA (Aplicación de escritorio/móvil):</strong> Desde la barra de direcciones de tu navegador ("Instalar StudyFlow") puedes mantenerlo anclado en segundo plano con consumo mínimo.
+                <strong>Instalar esnupiflow como PWA (Aplicación de escritorio/móvil):</strong> Desde la barra de direcciones de tu navegador ("Instalar esnupiflow") puedes mantenerlo anclado en segundo plano con consumo mínimo.
               </li>
               <li>
                 <strong>Arquitectura escalable a Web Push:</strong> El Service Worker (<code>public/sw.js</code>) ya está preparado para recibir eventos push si en el futuro deseas conectarlo a un servidor personal de notificaciones.
